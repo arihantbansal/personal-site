@@ -26,7 +26,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 		}
 
 		<section aria-labelledby="projects">
-			<h2 id="projects">Side projects</h2>
+			<h2 id="projects">Projects</h2>
 			<ul class="projects">
 				{
 					site.projects.map(({ name, href, description }) => (
@@ -34,9 +34,6 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 							<a href={href} target="_blank" rel="noopener">
 								<span class="name">{name}</span>
 								<span class="description">{description}</span>
-								<span class="arrow" aria-hidden="true">
-									↗
-								</span>
 							</a>
 						</li>
 					))
@@ -76,7 +73,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 
 	.projects a {
 		display: grid;
-		grid-template-columns: 140px 1fr auto;
+		grid-template-columns: 140px 1fr;
 		gap: 16px;
 		align-items: baseline;
 		padding-block: 11px;
@@ -86,31 +83,26 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 	.name {
 		font-family: var(--mono);
 		font-size: 0.84em;
+		text-decoration: underline;
+		text-decoration-color: var(--secondary);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.16em;
 	}
 
-	.description,
-	.arrow {
+	.description {
 		color: var(--secondary);
 	}
 
-	.projects a:hover .description,
-	.projects a:hover .arrow {
+	.projects a:hover .name,
+	.projects a:hover .description {
 		color: var(--accent);
+		text-decoration-color: currentColor;
 	}
 
 	@media (max-width: 560px) {
 		.projects a {
-			grid-template-columns: 1fr auto;
-			gap: 2px 12px;
-		}
-
-		.description {
-			grid-column: 1;
-		}
-
-		.arrow {
-			grid-row: 1;
-			grid-column: 2;
+			grid-template-columns: 1fr;
+			gap: 2px;
 		}
 	}
 </style>

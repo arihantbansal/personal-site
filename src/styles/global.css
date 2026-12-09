@@ -180,11 +180,6 @@ main {
 	padding-block: 32px 72px;
 }
 
-p {
-	hyphens: auto;
-	text-align: justify;
-}
-
 p + p {
 	margin-top: 18px;
 }
@@ -248,17 +243,4 @@ main > section {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
-}
-
-footer {
-	width: min(calc(100% - 40px), 680px);
-	margin-inline: auto;
-	padding-bottom: 56px;
-	color: var(--secondary);
-	font-size: 0.85em;
-}
-
-footer p {
-	hyphens: manual;
-	text-align: left;
 }
