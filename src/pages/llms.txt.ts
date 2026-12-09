@@ -6,13 +6,13 @@ const content = `# ${site.name}
 
 > ${site.description}
 
-${site.intro.slice(1).map(plain).join(" ")}
+${site.intro.map(plain).join("\n\n")}
 
 ## Pages
 
 - [Homepage as Markdown](${site.url}/index.md): the same page in Markdown. Requesting ${site.url}/ with \`Accept: text/markdown\` returns it too.
 
-## Side projects
+## Projects
 
 ${site.projects.map(({ name, href, description }) => `- [${name}](${href}): ${description}`).join("\n")}
 

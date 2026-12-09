@@ -9,7 +9,7 @@ export const homeMarkdown = `# ${site.name}
 
 ${site.intro.join("\n\n")}
 
-## Side projects
+## Projects
 
 ${site.projects.map(({ name, href, description }) => `- [${name}](${href}): ${description}`).join("\n")}
 
