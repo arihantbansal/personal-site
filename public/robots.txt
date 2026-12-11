@@ -14,3 +14,5 @@ User-agent: Applebot-Extended
 User-agent: Bytespider
 User-agent: meta-externalagent
 Disallow: /resume
+
+Sitemap: https://arihantbansal.com/sitemap.xml

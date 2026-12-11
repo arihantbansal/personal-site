@@ -34,6 +34,28 @@
 				{
 					"key": "Vary",
 					"value": "Accept"
+				},
+				{
+					"key": "Link",
+					"value": "<https://arihantbansal.com/index.md>; rel=\"alternate\"; type=\"text/markdown\""
+				}
+			]
+		},
+		{
+			"source": "/index.md",
+			"headers": [
+				{
+					"key": "Link",
+					"value": "<https://arihantbansal.com/>; rel=\"canonical\""
+				}
+			]
+		},
+		{
+			"source": "/gpu-color(/?)",
+			"headers": [
+				{
+					"key": "Link",
+					"value": "<https://arihantbansal.com/gpu-color/>; rel=\"canonical\""
 				}
 			]
 		},

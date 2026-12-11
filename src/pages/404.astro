@@ -1,10 +1,15 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/data/site";
 ---
 
-<BaseLayout title="Page not found | Arihant Bansal" noindex>
-	<main>
-		<h1>Page not found</h1>
-		<p>This page doesn't exist. <a href="/">Back to home</a>.</p>
-	</main>
+<BaseLayout title={`Page not found | ${site.name}`} noindex>
+	<h1 slot="heading">Page not found</h1>
+	<p>
+		This page doesn’t exist.{" "}
+		<a href="/" target="_blank" rel="noopener noreferrer">
+			Back to home
+		</a>
+		.
+	</p>
 </BaseLayout>

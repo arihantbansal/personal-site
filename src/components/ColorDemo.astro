@@ -1,0 +1,175 @@
+---
+import { site } from "@/data/site";
+
+const { color } = site;
+---
+
+<div id="color-demo" data-examples={JSON.stringify(color.examples)} data-error={color.error} hidden>
+	<span class="swatch" aria-hidden="true"></span>
+	<input
+		id="color-phrase"
+		aria-label={color.label}
+		placeholder={color.examples[0]}
+		value={color.examples[0]}
+		maxlength="100"
+		autocomplete="off"
+		autocapitalize="off"
+		spellcheck="false"
+	/>
+	<output for="color-phrase"></output>
+	<button type="button" data-shuffle-color aria-label={color.shuffle}>
+		<svg
+			width="18"
+			height="18"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.8"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true">
+			<path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3.2-1.1 4.6-3m4.8-6C16 7 17 6 19 6h2m-3-3 3 3-3 3" />
+		</svg>
+	</button>
+</div>
+
+<script>
+	import { createPredictor, parseCssColor } from "@/lib/color";
+	import weights from "@/lib/color/model.bin?url";
+
+	const demo = document.querySelector<HTMLElement>("#color-demo")!;
+
+	async function start() {
+		const response = await fetch(weights);
+		if (!response.ok) throw new Error("GPU Color weights could not be fetched.");
+		const predict = createPredictor(await response.arrayBuffer());
+
+		const examples: string[] = JSON.parse(demo.dataset.examples!);
+		const project = demo.closest("li")!;
+		const input = demo.querySelector("input")!;
+		const output = demo.querySelector("output")!;
+		const swatch = demo.querySelector<HTMLElement>(".swatch")!;
+		const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+		const pixels = Array.from({ length: 25 }, () => document.createElement("span"));
+		swatch.append(...pixels);
+
+		function render() {
+			const phrase = input.value.trim();
+			const css = parseCssColor(phrase);
+			const description =
+				/[a-z]{2}/i.test(phrase) &&
+				!/^#|[()]|\b(currentcolor|inherit|initial|unset|revert)\b/i.test(phrase);
+			const hex = css ?? (description ? predict(phrase) : "");
+			const previous = output.value;
+			output.value = hex;
+			demo.style.setProperty("--tint", hex || "transparent");
+
+			if (hex && previous && previous !== hex && !reducedMotion.matches) {
+				for (const pixel of pixels) {
+					pixel.animate({ backgroundColor: [previous, previous] }, Math.random() * 180);
+				}
+			}
+		}
+
+		render();
+		input.addEventListener("input", render);
+		for (const button of project.querySelectorAll<HTMLButtonElement>("[data-shuffle-color]")) {
+			button.disabled = false;
+			button.addEventListener("click", () => {
+				const choices = examples.filter((example) => example !== input.value);
+				input.value = choices[Math.floor(Math.random() * choices.length)];
+				render();
+			});
+		}
+	}
+
+	start()
+		.catch(() => {
+			demo.textContent = demo.dataset.error!;
+		})
+		.finally(() => {
+			demo.hidden = false;
+		});
+</script>
+
+<style>
+	#color-demo {
+		grid-column: 2;
+		margin-top: 10px;
+		width: min(100%, 356px);
+		border-radius: 10px;
+		background: color-mix(in srgb, var(--tint) 12%, var(--field));
+		color: var(--text);
+	}
+
+	#color-demo:not([hidden]) {
+		display: flex;
+		align-items: center;
+	}
+
+	@media (scripting: enabled) {
+		#color-demo[hidden] {
+			display: block;
+			height: 44px;
+			visibility: hidden;
+		}
+	}
+
+	button {
+		display: grid;
+		flex: 0 0 44px;
+		height: 44px;
+		place-items: center;
+	}
+
+	button:hover {
+		color: var(--accent);
+	}
+
+	.swatch {
+		display: grid;
+		flex: 0 0 15px;
+		margin-inline: 14px 15px;
+		height: 15px;
+		grid-template: repeat(5, 1fr) / repeat(5, 1fr);
+		overflow: hidden;
+		border-radius: 4px;
+		background: var(--tint);
+		outline: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+	}
+
+	input {
+		flex: 1;
+		min-width: 0;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--ink);
+		font: inherit;
+		font-size: 16px;
+	}
+
+	input:focus-visible {
+		outline: none;
+	}
+
+	#color-demo:has(input:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	output {
+		margin-left: 8px;
+		font-size: 14px;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+		user-select: all;
+	}
+
+	@media (max-width: 520px) {
+		#color-demo {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

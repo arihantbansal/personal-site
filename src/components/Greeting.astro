@@ -1,0 +1,97 @@
+---
+import { site } from "@/data/site";
+
+// Each number encodes one row of pixels, with the high bit on the left.
+const glyphs: Record<string, number[]> = {
+	H: [17, 17, 17, 31, 17, 17, 17],
+	i: [1, 0, 1, 1, 1, 1, 1],
+	",": [0, 0, 0, 0, 0, 0, 2, 2, 4],
+	I: [7, 2, 2, 2, 2, 2, 7],
+	"’": [2, 2, 4],
+	m: [0, 0, 26, 21, 21, 21, 21],
+	A: [14, 17, 17, 31, 17, 17, 17],
+	r: [0, 0, 11, 12, 8, 8, 8],
+	h: [16, 16, 30, 17, 17, 17, 17],
+	a: [0, 0, 14, 1, 15, 17, 15],
+	n: [0, 0, 30, 17, 17, 17, 17],
+	t: [4, 4, 15, 4, 4, 4, 3],
+	".": [0, 0, 0, 0, 0, 0, 1],
+	" ": [0],
+};
+
+const layers = Array<string>(10).fill("");
+let width = 0;
+for (const letter of site.greeting) {
+	const rows = glyphs[letter];
+	const columns = Math.max(...rows).toString(2).length;
+	for (const [y, row] of rows.entries()) {
+		for (let x = 0; x < columns; x++) {
+			if (row & (1 << (columns - x - 1))) {
+				const layer = ((width + x) * 7 + y * 3) % layers.length;
+				layers[layer] += `M${width + x} ${y}h1v1h-1Z`;
+			}
+		}
+	}
+	width += letter === " " ? 3 : columns + 1;
+}
+---
+
+<h1 id="greeting">
+	<span>{site.greeting}</span>
+	<svg
+		viewBox={`0 0 ${width} 9`}
+		fill="currentColor"
+		shape-rendering="crispEdges"
+		aria-hidden="true">
+		{layers.map((d, i) => (
+			<path d={d} style={`--delay:${i * 22}ms`} />
+		))}
+	</svg>
+</h1>
+
+<script>
+	const mods = document.querySelector<HTMLButtonElement>("#mods")!;
+	const greeting = document.querySelector("#greeting")!;
+	mods.disabled = false;
+	mods.addEventListener("click", () => {
+		const active = greeting.classList.toggle("modded");
+		mods.setAttribute("aria-pressed", String(active));
+	});
+</script>
+
+<style>
+	h1 {
+		position: relative;
+	}
+
+	span,
+	path {
+		transition: opacity 150ms;
+	}
+
+	svg {
+		position: absolute;
+		top: 54%;
+		left: 0;
+		width: min(294px, 100vw - 102px);
+		translate: 0 -50%;
+		pointer-events: none;
+	}
+
+	.modded span,
+	path {
+		opacity: 0;
+	}
+
+	.modded path {
+		opacity: 1;
+		animation: assemble 135ms steps(5) var(--delay) backwards;
+	}
+
+	@keyframes assemble {
+		from {
+			opacity: 0;
+			transform: translateY(2px);
+		}
+	}
+</style>

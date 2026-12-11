@@ -1,0 +1,230 @@
+---
+import { site } from "@/data/site";
+
+const { woodcut } = site;
+// Each cell lists the die faces that have a pip in that position.
+const pips = ["23456", "", "456", "6", "135", "6", "456", "", "23456"];
+---
+
+<figure class="woodcut">
+	<div class="plate">
+		<img
+			src={woodcut.src}
+			width={woodcut.width}
+			height={woodcut.height}
+			alt={woodcut.alt}
+			loading="lazy"
+			decoding="async"
+		/>
+		<span class="loupe" aria-hidden="true" hidden></span>
+	</div>
+	<figcaption>
+		{woodcut.credit}
+		<div class="roll">
+			<div class="facts" data-nosnippet>
+				<span role="status">{woodcut.facts[0]}</span>
+				{woodcut.facts.map((fact) => (
+					<span aria-hidden="true">{fact}</span>
+				))}
+			</div>
+			<button type="button" aria-label={woodcut.rollLabel} hidden>
+				<span class="die" aria-hidden="true">
+					{pips.map((faces) => (
+						<span data-faces={faces}></span>
+					))}
+				</span>
+			</button>
+		</div>
+	</figcaption>
+</figure>
+
+<script>
+	const plate = document.querySelector<HTMLElement>(".woodcut .plate")!;
+	const image = plate.querySelector("img")!;
+	const loupe = plate.querySelector<HTMLElement>(".loupe")!;
+	const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+
+	plate.addEventListener("pointerenter", (event) => {
+		if (event.pointerType !== "mouse" || !finePointer.matches) return;
+		loupe.style.backgroundImage = `url("${image.currentSrc || image.src}")`;
+		loupe.hidden = false;
+		const radius = loupe.offsetWidth / 2;
+		let pointer = event;
+		const move = () => {
+			const bounds = plate.getBoundingClientRect();
+			const x = pointer.clientX - bounds.left;
+			const y = pointer.clientY - bounds.top;
+			loupe.style.translate = `${x - radius}px ${y - radius}px`;
+			loupe.style.backgroundSize = `${bounds.width * 2}px auto`;
+			loupe.style.backgroundPosition = `${radius - x * 2}px ${radius - y * 2}px`;
+		};
+		const track = (event: PointerEvent) => {
+			pointer = event;
+			move();
+		};
+		move();
+		plate.addEventListener("pointermove", track);
+		window.addEventListener("scroll", move);
+		plate.addEventListener(
+			"pointerleave",
+			() => {
+				loupe.hidden = true;
+				plate.removeEventListener("pointermove", track);
+				window.removeEventListener("scroll", move);
+			},
+			{ once: true },
+		);
+	});
+
+	const button = document.querySelector<HTMLButtonElement>(".woodcut button")!;
+	const die = button.querySelector<HTMLElement>(".die")!;
+	const pips = die.querySelectorAll<HTMLElement>("[data-faces]");
+	const current = document.querySelector<HTMLElement>(".woodcut [role=status]")!;
+	const lines = document.querySelectorAll<HTMLElement>(".woodcut .facts [aria-hidden]");
+	const facts = Array.from(lines, (line) => line.textContent);
+	const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+	let remaining = facts.slice(1);
+	let face = 5;
+
+	function showFact() {
+		if (!remaining.length) remaining = facts.filter((fact) => fact !== current.textContent);
+		const index = Math.floor(Math.random() * remaining.length);
+		current.textContent = remaining.splice(index, 1)[0];
+	}
+
+	function showFace() {
+		for (const pip of pips) {
+			pip.style.visibility = pip.dataset.faces!.includes(String(face)) ? "visible" : "hidden";
+		}
+	}
+
+	function changeFace() {
+		face = ((face + Math.floor(Math.random() * 5)) % 6) + 1;
+		showFace();
+	}
+
+	button.hidden = facts.length < 2;
+	showFace();
+	button.addEventListener("click", () => {
+		if (die.getAnimations().length) return;
+		if (reducedMotion.matches) {
+			changeFace();
+			showFact();
+			return;
+		}
+		die.animate(
+			[
+				{ transform: "translateY(0) rotate(0)" },
+				{ transform: "translateY(-12px) rotate(155deg)", offset: 0.32 },
+				{ transform: "translateY(0) rotate(330deg)", offset: 0.68 },
+				{ transform: "translateY(-3px) rotate(369deg)", offset: 0.83 },
+				{ transform: "translateY(0) rotate(360deg)" },
+			],
+			{ duration: 500, easing: "ease-out" },
+		);
+		for (const delay of [65, 145, 225, 330]) setTimeout(changeFace, delay);
+		setTimeout(showFact, 295);
+	});
+</script>
+
+<style>
+	.woodcut {
+		margin: 21px 0 0;
+	}
+
+	.plate {
+		--inverted: invert(0.92) sepia(0.35) hue-rotate(180deg) brightness(0.9) contrast(1.1);
+		position: relative;
+		overflow: hidden;
+		border-radius: 7px;
+	}
+
+	img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	:global(:root[data-theme="dark"]) .plate {
+		filter: var(--inverted);
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme])) .plate {
+			filter: var(--inverted);
+		}
+	}
+
+	.loupe {
+		position: absolute;
+		inset: 0;
+		width: 126px;
+		height: 126px;
+		border-radius: 50%;
+		background-repeat: no-repeat;
+		box-shadow:
+			0 0 0 1px rgb(0 0 0 / 0.35),
+			0 8px 24px rgb(0 0 0 / 0.22);
+		pointer-events: none;
+	}
+
+	figcaption {
+		margin-top: 8px;
+		color: var(--secondary);
+		font-size: 13px;
+		line-height: 1.45;
+	}
+
+	.roll {
+		display: grid;
+		grid-template-columns: 1fr 44px;
+		align-items: center;
+		gap: 12px;
+		margin-top: 9px;
+		color: var(--text);
+		font-size: 14px;
+	}
+
+	.facts {
+		display: grid;
+	}
+
+	/* Reserve the tallest fact's height without announcing the other facts. */
+	.facts span {
+		grid-area: 1 / 1;
+	}
+
+	.facts [aria-hidden] {
+		visibility: hidden;
+	}
+
+	button {
+		width: 44px;
+		height: 44px;
+		color: var(--ink);
+	}
+
+	button:hover {
+		color: var(--accent);
+	}
+
+	.die {
+		display: grid;
+		width: 23px;
+		height: 23px;
+		grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+		place-items: center;
+		margin: auto;
+		padding: 3px;
+		border-radius: 5px;
+		background: currentColor;
+		rotate: 12deg;
+	}
+
+	.die span {
+		width: 3.5px;
+		height: 3.5px;
+		border-radius: 50%;
+		background: var(--canvas);
+	}
+</style>

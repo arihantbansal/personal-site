@@ -1,108 +1,54 @@
 ---
+import Greeting from "@/components/Greeting.astro";
 import Inline from "@/components/Inline.astro";
+import Projects from "@/components/Projects.astro";
+import Woodcut from "@/components/Woodcut.astro";
 import { site } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
 <BaseLayout>
-	<main>
-		<img
-			class="hero"
-			src={site.hero.src}
-			width={site.hero.width}
-			height={site.hero.height}
-			alt={site.hero.alt}
-			title={site.hero.credit}
-			decoding="async"
-			fetchpriority="high"
-		/>
+	<Greeting slot="heading" />
+	{site.intro.map((paragraph) => (
+		<p>
+			<Inline parts={paragraph} />
+		</p>
+	))}
 
-		{
-			site.intro.map((paragraph) => (
-				<p>
-					<Inline text={paragraph} />
-				</p>
-			))
-		}
+	<Projects />
 
-		<section aria-labelledby="projects">
-			<h2 id="projects">Projects</h2>
-			<ul class="projects">
-				{
-					site.projects.map(({ name, href, description }) => (
-						<li>
-							<a href={href} target="_blank" rel="noopener">
-								<span class="name">{name}</span>
-								<span class="description">{description}</span>
-							</a>
-						</li>
-					))
-				}
-			</ul>
-		</section>
+	<p>{site.outsideWork}</p>
+	<p>
+		<Inline parts={site.closing} />
+	</p>
+	<nav aria-label="Elsewhere">
+		{site.socials.map(({ label, href }) => (
+			<a href={href} target="_blank" rel="me noopener noreferrer">
+				{label}
+			</a>
+		))}
+	</nav>
 
-		<section aria-labelledby="outside">
-			<h2 id="outside">Outside work</h2>
-			<p>{site.outsideWork}</p>
-		</section>
-	</main>
+	<Woodcut />
 </BaseLayout>
 
 <style>
-	.hero {
-		display: block;
-		width: 100%;
-		height: auto;
-		margin-bottom: 36px;
-		border-radius: 4px;
+	nav {
+		display: flex;
+		gap: 21px;
+		margin-top: 5px;
 	}
 
-	:global(:root[data-theme="dark"]) .hero {
-		filter: brightness(0.82) contrast(1.05);
-	}
-
-	.projects {
-		padding: 0;
-		border-top: 1px solid var(--rule);
-		list-style: none;
-	}
-
-	.projects li {
-		border-bottom: 1px solid var(--rule);
-	}
-
-	.projects a {
-		display: grid;
-		grid-template-columns: 140px 1fr;
-		gap: 16px;
-		align-items: baseline;
-		padding-block: 11px;
-		text-decoration: none;
-	}
-
-	.name {
-		font-family: var(--mono);
-		font-size: 0.84em;
-		text-decoration: underline;
-		text-decoration-color: var(--secondary);
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.16em;
-	}
-
-	.description {
+	nav a {
+		display: flex;
+		min-height: 44px;
+		align-items: center;
 		color: var(--secondary);
+		font-size: 14.5px;
+		font-weight: 530;
 	}
 
-	.projects a:hover .name,
-	.projects a:hover .description {
-		color: var(--accent);
-		text-decoration-color: currentColor;
-	}
-
-	@media (max-width: 560px) {
-		.projects a {
-			grid-template-columns: 1fr;
-			gap: 2px;
-		}
+	nav a:hover {
+		color: var(--ink);
 	}
 </style>
